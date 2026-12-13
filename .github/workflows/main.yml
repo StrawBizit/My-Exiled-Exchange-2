@@ -1,7 +1,11 @@
 name: Build
 
-# PoE2-theme fork: builds the Windows installer only and keeps it as a
-# downloadable artifact of the run. Nothing is published as a release.
+# PoE2-theme fork.
+# - Every day, merges the new official commits (Kvan7/exiled-exchange-2).
+# - When something changed (or on a push / manual run), builds the Windows
+#   app and publishes it as a release of THIS fork.
+# - The app's auto-updater reads this fork's releases, so the installed app
+#   updates itself like the official one, with the theme kept.
 on:
   push:
     branches:
@@ -11,13 +15,54 @@ on:
     paths-ignore:
       - 'docs/**'
       - README.md
+  schedule:
+    - cron: '23 4 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
+concurrency:
+  group: build
+  cancel-in-progress: false
+
 jobs:
+  sync:
+    if: ${{ github.event_name != 'push' }}
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.merge.outputs.changed }}
+    steps:
+    - uses: actions/checkout@v6
+      with:
+        ref: master
+        fetch-depth: 0
+    - id: merge
+      name: Merge official updates
+      run: |
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git remote add upstream https://github.com/Kvan7/exiled-exchange-2.git
+        git fetch upstream master
+        NEW=$(git rev-list --count HEAD..upstream/master)
+        echo "New official commits: $NEW"
+        if [ "$NEW" -eq 0 ]; then
+          echo "changed=false" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        # Fails on a conflict: the run turns red and nothing is changed.
+        git merge --no-edit upstream/master
+        git push origin HEAD:master
+        echo "changed=true" >> "$GITHUB_OUTPUT"
+
   renderer:
+    needs: sync
+    if: ${{ !failure() && !cancelled() && (github.event_name != 'schedule' || needs.sync.outputs.changed == 'true') }}
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v6
+      with:
+        ref: master
     - uses: actions/setup-node@v6
       with:
         node-version: 24
@@ -35,9 +80,12 @@ jobs:
 
   package:
     needs: renderer
+    if: ${{ !failure() && !cancelled() && needs.renderer.result == 'success' }}
     runs-on: windows-2025
     steps:
     - uses: actions/checkout@v6
+      with:
+        ref: master
     - uses: actions/setup-node@v6
       with:
         node-version: 24
@@ -45,12 +93,37 @@ jobs:
       with:
         name: renderer-dist
         path: ./renderer/dist
+    - name: Point releases and updates to this fork
+      shell: bash
+      run: |
+        export OWNER="${GITHUB_REPOSITORY%%/*}"
+        export REPO="${GITHUB_REPOSITORY#*/}"
+        node -e "
+          const fs = require('fs');
+          const f = 'main/electron-builder.yml';
+          const before = fs.readFileSync(f, 'utf8');
+          const after = before.replace(
+            /^publish:\r?\n(?:[ \t]+- .*\r?\n)+/m,
+            'publish:\n  - provider: github\n    owner: ' + process.env.OWNER +
+            '\n    repo: ' + process.env.REPO + '\n    releaseType: release\n'
+          );
+          if (after === before) { console.error('publish block not found'); process.exit(1); }
+          fs.writeFileSync(f, after);
+        "
+        # Unique, always increasing version: official 0.16.5 + run 12 -> 0.16.50012
+        BASE=$(node -p "require('./main/package.json').version.split('-')[0]")
+        IFS=. read -r MA MI PA <<< "$BASE"
+        VERSION="$MA.$MI.$((PA * 10000 + GITHUB_RUN_NUMBER))"
+        echo "Building version $VERSION"
+        cd main && npm version "$VERSION" --no-git-tag-version --allow-same-version
     - run: npm ci
       working-directory: ./main
     - run: npm run build
       working-directory: ./main
-    - run: npm run package "--" -p never
+    - run: npm run package "--" -p always
       working-directory: ./main
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     - uses: actions/upload-artifact@v7
       with:
         name: Exiled-Exchange-2-PoE2-theme-Windows
