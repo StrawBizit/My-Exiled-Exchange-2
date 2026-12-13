@@ -105,7 +105,7 @@ jobs:
           const after = before.replace(
             /^publish:\r?\n(?:[ \t]+- .*\r?\n)+/m,
             'publish:\n  - provider: github\n    owner: ' + process.env.OWNER +
-            '\n    repo: ' + process.env.REPO + '\n    releaseType: release\n'
+            '\n    repo: ' + process.env.REPO + '\n    releaseType: draft\n'
           );
           if (after === before) { console.error('publish block not found'); process.exit(1); }
           fs.writeFileSync(f, after);
@@ -115,7 +115,21 @@ jobs:
         IFS=. read -r MA MI PA <<< "$BASE"
         VERSION="$MA.$MI.$((PA * 10000 + GITHUB_RUN_NUMBER))"
         echo "Building version $VERSION"
+        echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+        echo "BASE_VERSION=$BASE" >> "$GITHUB_ENV"
         cd main && npm version "$VERSION" --no-git-tag-version --allow-same-version
+    # GitHub refuses to create a published release whose tag does not exist
+    # yet, so the files go into a draft first, then the draft is published.
+    - name: Create draft release
+      shell: bash
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        gh release create "v$VERSION" --draft \
+          --repo "$GITHUB_REPOSITORY" \
+          --target "$(git rev-parse HEAD)" \
+          --title "v$VERSION" \
+          --notes "PoE2-theme build of Exiled Exchange 2 (official version $BASE_VERSION)."
     - run: npm ci
       working-directory: ./main
     - run: npm run build
@@ -124,6 +138,11 @@ jobs:
       working-directory: ./main
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    - name: Publish release
+      shell: bash
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: gh release edit "v$VERSION" --repo "$GITHUB_REPOSITORY" --draft=false --latest
     - uses: actions/upload-artifact@v7
       with:
         name: Exiled-Exchange-2-PoE2-theme-Windows
