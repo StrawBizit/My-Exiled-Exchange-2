@@ -1,5 +1,7 @@
 name: Build
 
+# PoE2-theme fork: builds the Windows installer only and keeps it as a
+# downloadable artifact of the run. Nothing is published as a release.
 on:
   push:
     branches:
@@ -9,6 +11,7 @@ on:
     paths-ignore:
       - 'docs/**'
       - README.md
+  workflow_dispatch:
 
 jobs:
   renderer:
@@ -32,10 +35,7 @@ jobs:
 
   package:
     needs: renderer
-    strategy:
-      matrix:
-        os: [windows-2025, ubuntu-22.04, macos-15]
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-2025
     steps:
     - uses: actions/checkout@v6
     - uses: actions/setup-node@v6
@@ -49,16 +49,10 @@ jobs:
       working-directory: ./main
     - run: npm run build
       working-directory: ./main
-    - run: npm run package "--" -p onTagOrDraft
+    - run: npm run package "--" -p never
       working-directory: ./main
-      env:
-        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    - name: Hash
-      if: ${{ startsWith(matrix.os, 'windows') }}
-      run: type .\main\dist\latest.yml
-    - name: Hash
-      if: ${{ startsWith(matrix.os, 'ubuntu') }}
-      run: cat ./main/dist/latest-linux.yml
-    - name: Hash
-      if: ${{ startsWith(matrix.os, 'macos') }}
-      run: cat ./main/dist/latest-mac.yml
+    - uses: actions/upload-artifact@v7
+      with:
+        name: Exiled-Exchange-2-PoE2-theme-Windows
+        path: ./main/dist/*.exe
+        retention-days: 30
