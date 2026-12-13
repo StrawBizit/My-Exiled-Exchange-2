@@ -1,11 +1,14 @@
 <template>
-  <div class="filter-name">
+  <div class="filter-name poe2-header">
     <button
-      class="overflow-hidden text-ellipsis rounded border px-2"
-      :class="{
-        'border-gray-500': showAsActive,
-        'border-gray-900': !showAsActive,
-      }"
+      class="grow overflow-hidden text-ellipsis border px-5 text-base"
+      :class="[
+        rarityClass,
+        {
+          'border-gold-500': showAsActive,
+          'border-transparent': !showAsActive,
+        },
+      ]"
       @click="toggleAccuracy"
     >
       {{ label }}
@@ -25,7 +28,7 @@
 <script lang="ts">
 import { defineComponent, PropType, computed } from "vue";
 import { useI18n } from "vue-i18n";
-import type { ParsedItem } from "@/parser";
+import { ItemRarity, type ParsedItem } from "@/parser";
 import type { ItemFilters } from "./interfaces";
 import { CATEGORY_TO_TRADE_ID } from "../trade/pathofexile-trade";
 
@@ -67,6 +70,20 @@ export default defineComponent({
       return "??? Report if you see this text";
     });
 
+    // Item name coloured like its in-game tooltip header.
+    const rarityClass = computed(() => {
+      switch (props.item.rarity) {
+        case ItemRarity.Unique:
+          return "text-unique";
+        case ItemRarity.Rare:
+          return "text-rare";
+        case ItemRarity.Magic:
+          return "text-magic";
+        default:
+          return "text-normal";
+      }
+    });
+
     const showAsActive = computed(() => {
       const { filters } = props;
       return filters.searchRelaxed?.disabled;
@@ -89,6 +106,7 @@ export default defineComponent({
     return {
       t,
       label,
+      rarityClass,
       showAsActive,
       toggleAccuracy,
       toggleCorrupted,
@@ -99,10 +117,16 @@ export default defineComponent({
 
 <style lang="postcss">
 .filter-name {
-  @apply mb-2 rounded bg-gray-900;
-  line-height: 1.25rem;
+  @apply mb-2;
+  line-height: 2rem;
+  text-shadow: 0 1px 2px #000;
   display: flex;
   justify-content: space-between;
   white-space: nowrap;
+
+  /* Keep the "corrupted" toggle clear of the right-hand diamond. */
+  > button + button {
+    margin-right: 0.9rem;
+  }
 }
 </style>

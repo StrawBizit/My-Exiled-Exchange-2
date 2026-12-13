@@ -416,10 +416,12 @@ export default defineComponent({
 
 <style lang="postcss">
 .widget-default-style {
-  @apply rounded;
+  @apply rounded-sm;
   @apply bg-gray-900;
+  border: 1px solid theme("colors.gold.700");
   box-shadow:
+    inset 0 0 0 1px rgba(214, 181, 111, 0.1),
     0 1px 3px 0 rgba(0, 0, 0, 0.75),
-    0 1px 2px 0 rgba(0, 0, 0, 0.75);
+    0 2px 8px 0 rgba(0, 0, 0, 0.6);
 }
 </style>

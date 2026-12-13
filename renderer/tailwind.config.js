@@ -22,16 +22,30 @@ module.exports = {
       rare: "#ffff77",
       unique: "#af6025",
 
+      // PoE2 theme: warm parchment and soot tones instead of the
+      // original blue-tinted grays, so every panel blends with the game UI.
       gray: {
-        100: "#f7fafc",
-        200: "#edf2f7",
-        300: "#e2e8f0",
-        400: "#cbd5e0",
-        500: "#a0aec0",
-        600: "#718096",
-        700: "#4a5568",
-        800: "#2d3748",
-        900: "#1a202c",
+        100: "#f4ead6",
+        200: "#e3d5b8",
+        300: "#cdbc98",
+        400: "#b9a682",
+        500: "#968566",
+        600: "#7a6b52",
+        700: "#352b20",
+        800: "#1c1713",
+        900: "#0f0c0a",
+      },
+      // Gold accents used by the PoE2 frames, titles and focused controls.
+      gold: {
+        100: "#f6e7c1",
+        200: "#e8cf94",
+        300: "#d6b56f",
+        400: "#c29a52",
+        500: "#a47e3d",
+        600: "#7f6130",
+        700: "#5c4624",
+        800: "#3d2f19",
+        900: "#241c10",
       },
       red: {
         100: "#fff5f5",

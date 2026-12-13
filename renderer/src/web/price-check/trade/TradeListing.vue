@@ -310,9 +310,10 @@ export default defineComponent({
   @apply bg-gray-800;
   @apply m-0 p-0;
   @apply whitespace-nowrap;
+  @apply text-gold-400;
 
   & > div {
-    @apply border-b border-gray-700;
+    @apply border-b border-gold-700;
   }
 }
 

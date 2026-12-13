@@ -14,7 +14,7 @@
     ></div>
     <div
       id="price-window"
-      class="layout-column pointer-events-auto shrink-0 text-gray-200"
+      class="poe2-frame layout-column pointer-events-auto relative shrink-0 text-gray-200"
       style="width: 28.75rem"
     >
       <AppTitleBar

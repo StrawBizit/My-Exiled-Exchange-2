@@ -44,6 +44,14 @@ export class AppUpdater {
       this.noAutoUpdatesReason = "disabled-by-flag";
     }
 
+    // PoE2-theme fork: never download the official build on its own, it
+    // would replace this custom skin. Updates are still checked, so the app
+    // says when a new official version is out and the fork should be synced.
+    if (!this.noAutoUpdatesReason) {
+      autoUpdater.autoDownload = false;
+      this.noAutoUpdatesReason = "disabled-by-flag";
+    }
+
     autoUpdater.on("checking-for-update", () => {
       this.info = { state: "checking-for-update" };
     });

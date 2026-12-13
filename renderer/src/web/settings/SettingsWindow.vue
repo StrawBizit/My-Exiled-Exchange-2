@@ -33,7 +33,7 @@
     </div>
     <div
       :class="$style.window"
-      class="layout-column grow"
+      class="poe2-frame layout-column grow"
       :onMouseenter="hidePodium"
     >
       <AppTitleBar @close="cancel" :title="t('settings.title')" />
@@ -401,8 +401,9 @@ function flatJoin<T, J>(arr: T[][], joinEl: () => J) {
   }
 
   &.active {
-    @apply text-gray-400;
+    @apply text-gold-300;
     @apply bg-gray-800;
+    box-shadow: inset 2px 0 0 theme("colors.gold.500");
   }
 }
 

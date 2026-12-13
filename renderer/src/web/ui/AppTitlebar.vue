@@ -25,22 +25,31 @@ const emit = defineEmits<{
 
 <style lang="postcss" module>
 .titlebar {
-  @apply bg-gray-900 text-gray-600;
+  @apply text-gold-300;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 1.5rem;
-  line-height: 1.5rem;
+  height: 1.75rem;
+  line-height: 1.75rem;
+  letter-spacing: 0.05em;
+  text-shadow: 0 1px 2px #000;
+  background:
+    linear-gradient(to bottom, rgba(214, 181, 111, 0.12), transparent 70%),
+    linear-gradient(to bottom, #2b2219, #100c09);
+  border-bottom: 1px solid theme("colors.gold.600");
+  box-shadow:
+    inset 0 1px 0 rgba(240, 216, 154, 0.2),
+    0 1px 0 #000;
 
   button {
     @apply px-2 pt-px;
 
     &:hover {
-      @apply text-gray-400;
+      @apply text-gold-100;
       background: linear-gradient(
         to top,
-        theme("colors.gray.900"),
-        theme("colors.gray.700")
+        rgba(214, 181, 111, 0.05),
+        rgba(214, 181, 111, 0.2)
       );
     }
 

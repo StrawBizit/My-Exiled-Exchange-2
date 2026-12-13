@@ -12,12 +12,13 @@ import OverlayWindow from "./overlay/OverlayWindow.vue";
 @import url("@fortawesome/fontawesome-free/css/all.min.css");
 @import url("animate.css/animate.css");
 @import url("../assets/font.css");
+@import url("../assets/poe2-theme.css");
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 .table-stripped tbody tr:nth-child(odd) {
-  background: #353f52;
+  background: #241e17;
 }
 
 #app {
@@ -57,11 +58,24 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 .btn {
-  @apply bg-gray-700;
   @apply px-2 py-1;
-  @apply text-gray-400;
+  @apply text-gray-300;
   @apply leading-none;
-  @apply rounded;
+  @apply rounded-sm;
+  @apply bg-gray-700;
+  border: 1px solid theme("colors.gold.700");
+  /* Translucent sheen so colour utilities (bg-green-500…) still show. */
+  background-image: linear-gradient(
+    to bottom,
+    rgba(255, 240, 200, 0.07),
+    rgba(0, 0, 0, 0.28)
+  );
+  box-shadow: inset 0 1px 0 rgba(240, 216, 154, 0.12);
+
+  &:hover {
+    @apply text-gold-100;
+    border-color: theme("colors.gold.500");
+  }
 }
 
 .btn-icon {
